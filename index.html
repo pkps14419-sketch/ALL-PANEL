@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User App - ALL PANEL</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .login-form-container {
+            /* পরিবর্তিত: হালকা সাদা স্বচ্ছ ব্যাকগ্রাউন্ড */
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-form-container h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .btn {
+            /* পরিবর্তিত: নীল বাটন */
+            background-color: #007bff; 
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        #loginMessage {
+            margin-top: 15px;
+            color: #d9534f;
+            font-weight: bold;
+        }
+
+        /* App Page Styles */
+        .app-container {
+            display: none; /* Initially hidden */
+            padding: 20px;
+        }
+        header {
+            /* পরিবর্তিত: নীল হেডার */
+            background-color: #0056b3; 
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #sessionTimer {
+            font-size: 16px;
+        }
+        .content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .update-notice {
+            text-align: center;
+            padding: 50px;
+        }
+        .update-notice h2 {
+            color: #e74c3c;
+        }
+        .update-notice a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #e74c3c;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .file-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .file-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .file-card-body {
+            padding: 15px;
+            text-align: center;
+        }
+        .file-card-body h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+        }
+        .file-card-body a {
+            text-decoration: none;
+            background-color: #28a745;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-form-container">
+            <h1>ইউজার লগইন</h1>
+            <form id="userLoginForm">
+                <div class="form-group">
+                    <label for="username">ইউজারনেম</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">পাসওয়ার্ড</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn">লগইন করুন</button>
+            </form>
+            <div id="loginMessage"></div>
+        </div>
+    </div>
+
+    <!-- App Main Page -->
+    <div id="appPage" class="app-container">
+        <header>
+            <h1>ALL PANEL</h1>
+            <div id="sessionTimer">মেয়াদ: --:--</div>
+        </header>
+        <main class="content" id="mainContent">
+            <!-- ডাইনামিক কন্টেন্ট এখানে লোড হবে -->
+        </main>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-storage-compat.js"></script>
+
+    <script>
+        // --- আপনার Firebase কনফিগারেশন এখানে বসান (এডমিন প্যানেলের মতোই) ---
+        const firebaseConfig = {
+  apiKey: "AIzaSyBG7o3UEbSyI0qo4yDYOwrftqVbUnv2_EA",
+  authDomain: "all-panel-c8713.firebaseapp.com",
+  databaseURL: "https://all-panel-c8713-default-rtdb.firebaseio.com",
+  projectId: "all-panel-c8713",
+  storageBucket: "all-panel-c8713.firebasestorage.app",
+  messagingSenderId: "444205500052",
+  appId: "1:444205500052:web:e0f25cc6f4b0a178d09681"
+};
+        // ---------------------------------------------------------
+
+        // Firebase ইনিশিয়ালাইজ করুন
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // DOM এলিমেন্টস
+        const loginPage = document.getElementById('loginPage');
+        const appPage = document.getElementById('appPage');
+        const userLoginForm = document.getElementById('userLoginForm');
+        const loginMessage = document.getElementById('loginMessage');
+        const mainContent = document.getElementById('mainContent');
+        const sessionTimerDiv = document.getElementById('sessionTimer');
+
+        let sessionInterval;
+
+        // প্রথমে লগইন পেজের ব্যাকগ্রাউন্ড লোড করুন
+        db.collection('settings').doc('appControl').get().then(doc => {
+            if (doc.exists && doc.data().loginBackgroundUrl) {
+                loginPage.style.backgroundImage = `url(${doc.data().loginBackgroundUrl})`;
+            }
+        });
+
+        // ইউজার লগইন ফর্ম সাবমিট
+        userLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            loginMessage.textContent = 'যাচাই করা হচ্ছে...';
+
+            db.collection('users').doc(username).get().then(doc => {
+                if (doc.exists) {
+                    const userData = doc.data();
+                    if (userData.password === password) {
+                        loginMessage.textContent = '';
+                        startUserSession(userData.accessDurationMillis);
+                        loadAppContent();
+                        loginPage.style.display = 'none';
+                        appPage.style.display = 'block';
+                    } else {
+                        loginMessage.textContent = 'ভুল পাসওয়ার্ড!';
+                    }
+                } else {
+                    loginMessage.textContent = 'ইউজার পাওয়া যায়নি!';
+                }
+            }).catch(error => {
+                loginMessage.textContent = `ত্রুটি: ${error.message}`;
+            });
+        });
+
+        // ইউজার সেশন শুরু করা
+        function startUserSession(durationInMillis) {
+            const startTime = Date.now();
+            const endTime = startTime + durationInMillis;
+
+            localStorage.setItem('sessionEndTime', endTime);
+
+            sessionInterval = setInterval(() => {
+                const now = Date.now();
+                const remainingTime = endTime - now;
+
+                if (remainingTime <= 0) {
+                    clearInterval(sessionInterval);
+                    alert('আপনার সেশনের মেয়াদ শেষ হয়েছে। আবার লগইন করুন।');
+                    logout();
+                } else {
+                    const hours = Math.floor(remainingTime / (1000 * 60 * 60));
+                    const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000);
+                    sessionTimerDiv.textContent = `মেয়াদ: ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        // অ্যাপের কন্টেন্ট লোড করা
+        function loadAppContent() {
+            db.collection('settings').doc('appControl').get().then(settingsDoc => {
+                const settings = settingsDoc.data();
+                if (settings && settings.isAppOn === false) {
+                    // অ্যাপ অফ আছে, আপডেট মেসেজ দেখান
+                    mainContent.innerHTML = `
+                        <div class="update-notice">
+                            <h2>একটি নতুন আপডেট উপলব্ধ রয়েছে!</h2>
+                            <p>অনুগ্রহ করে আপডেট করুন।</p>
+                            <a href="${settings.updateLink || '#'}" target="_blank">আপডেট করুন</a>
+                        </div>
+                    `;
+                } else {
+                    // অ্যাপ অন আছে, ফাইলের তালিকা দেখান
+                    mainContent.innerHTML = '<div class="file-grid" id="fileGrid"></div>';
+                    const fileGrid = document.getElementById('fileGrid');
+                    db.collection('files').orderBy('timestamp', 'desc').get().then(filesSnapshot => {
+                        if (filesSnapshot.empty) {
+                            fileGrid.innerHTML = '<p>কোনো ফাইল পাওয়া যায়নি।</p>';
+                        } else {
+                            filesSnapshot.forEach(doc => {
+                                const file = doc.data();
+                                const card = document.createElement('div');
+                                card.className = 'file-card';
+                                card.innerHTML = `
+                                    <img src="${file.imageUrl}" alt="${file.name}">
+                                    <div class="file-card-body">
+                                        <h3>${file.name}</h3>
+                                        <a href="${file.downloadUrl}" target="_blank">ডাউনলোড</a>
+                                    </div>
+                                `;
+                                fileGrid.appendChild(card);
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+        // লগআউট ফাংশন
+        function logout() {
+            clearInterval(sessionInterval);
+            localStorage.removeItem('sessionEndTime');
+            appPage.style.display = 'none';
+            loginPage.style.display = 'flex';
+            userLoginForm.reset();
+        }
+
+        // পেজ লোড হওয়ার সময় চেক করুন যে সেশন আছে কিনা
+        window.onload = () => {
+            const endTime = localStorage.getItem('sessionEndTime');
+            if (endTime && Date.now() < parseInt(endTime)) {
+                const duration = parseInt(endTime) - Date.now();
+                startUserSession(duration);
+                loadAppContent();
+                loginPage.style.display = 'none';
+                appPage.style.display = 'block';
+            } else {
+                localStorage.removeItem('sessionEndTime');
+            }
+        };
+
+    </script>
+</body>
+</html>
